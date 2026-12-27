@@ -31,15 +31,14 @@ export function getTypechart(): Record<string, TypeData> {
 
 export function getLearnsets(): Record<string, Learnset> {
     if (!_learnsets) {
-        // Synchronous fallback — in Node.js this works via require shim,
-        // in browser bundles, call preloadLearnsets() first
+        // Node reads the file on first use. A browser bundle can't, so learnsets are empty there
+        // unless preloadLearnsets() ran first.
+        const proc = (globalThis as { process?: { getBuiltinModule?: (id: string) => any } }).process;
+        const nodeModule = proc?.getBuiltinModule?.('node:module');
         try {
-            // Dynamic require for Node.js environments
-            const { createRequire } = require('module');
-            const req = createRequire(import.meta.url);
-            _learnsets = req('../data/learnsets.json') as Record<string, Learnset>;
+            _learnsets = (nodeModule?.createRequire(import.meta.url)('../data/learnsets.json') ?? {}) as Record<string, Learnset>;
         } catch {
-            _learnsets = {};
+            _learnsets = {}; // a bundled server app that did not copy data/
         }
     }
     return _learnsets;

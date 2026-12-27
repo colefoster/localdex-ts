@@ -116,6 +116,6 @@ npm run build        # tsc → dist/
 
 ## Known limitations
 
-- **Learnsets don't load in ESM.** `getLearnsets()` reaches for `createRequire` inside a `try`, which throws in the ESM build and falls back to an empty object — so `Dex.learnset()` and `Dex.canLearn()` return `null`/`false`. There is an async `preloadLearnsets()` in `src/data.ts` that works, but it isn't re-exported from `src/index.ts`, so it can't be reached from the published entry point. Everything else is a static JSON import and loads fine.
+- **Learnsets need Node 22.3 or newer, or 20.16 or newer on Node 20.** The first call to `Dex.learnset()` or `Dex.canLearn()` reads `learnsets.json`. A browser bundle can't read the file, so there they return `null` and `false`. In npm version 0.1.1 and earlier they return that in Node too.
 - **The data is a snapshot.** It's whatever `@pkmn/dex` had at the last `pull-data` run, not a live feed.
 - **Sprite URLs point at `play.pokemonshowdown.com`** — the helpers build a URL, they don't fetch or bundle the image.
